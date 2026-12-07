@@ -25,6 +25,21 @@ import AccountPage from '@/pages/AccountPage'
 import LoyaltyTermsPage from '@/pages/LoyaltyTermsPage'
 import ForgotPasswordPage from '@/pages/ForgotPasswordPage'
 import ResetPasswordPage from '@/pages/ResetPasswordPage'
+import MenuPage from '@/pages/MenuPage'
+import BookPage from '@/pages/BookPage'
+import GroupsPage from '@/pages/GroupsPage'
+import TrackPage from '@/pages/TrackPage'
+import WorkPage from '@/pages/WorkPage'
+import VisitPage from '@/pages/VisitPage'
+import StoryPage from '@/pages/StoryPage'
+import RewardsPage from '@/pages/RewardsPage'
+import SuggestPage from '@/pages/SuggestPage'
+import SeoPage from '@/pages/SeoPage'
+import AdminSeatingPage from '@/pages/admin/AdminSeatingPage'
+import AdminMenuFlagsPage from '@/pages/admin/AdminMenuFlagsPage'
+import AdminGroupRequestsPage from '@/pages/admin/AdminGroupRequestsPage'
+import AdminSuggestionsPage from '@/pages/admin/AdminSuggestionsPage'
+import AdminSiteSettingsPage from '@/pages/admin/AdminSiteSettingsPage'
 import AdminMediaPage from '@/pages/admin/AdminMediaPage'
 import AdminSupportPage from '@/pages/admin/AdminSupportPage'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage'
@@ -55,10 +70,6 @@ import AdminLayout from '@/components/AdminLayout'
 
 const queryClient = new QueryClient()
 
-// Public and admin routes are injected here by the pipeline.
-// Public pages are wrapped in SiteLayout (Header + Footer from foundation).
-// Admin pages use their own AdminLayout — do not wrap them in SiteLayout.
-// /login and /signup are foundation auth routes (always present).
 export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -66,12 +77,9 @@ export default function App() {
       <AuthProvider>
         <BranchProvider>
         <CartProvider>
-          {/* Global toasts — mounted once at the app root. Failed API calls auto-toast via the
-              apiClient response interceptor; wrap mutations in withToast() for success feedback. */}
           <Toaster richColors position="bottom-left" />
           <BrowserRouter>
             <Routes>
-              {/* Public routes rendered inside SiteLayout shell */}
               <Route
                 element={
                   <SiteLayout config={siteConfig}>
@@ -80,6 +88,20 @@ export default function App() {
                 }
               >
                 <Route path="/" element={<HomePage />} />
+                <Route path="/menu" element={<MenuPage />} />
+                <Route path="/book" element={<BookPage />} />
+                <Route path="/work" element={<WorkPage />} />
+                <Route path="/groups" element={<GroupsPage />} />
+                <Route path="/visit" element={<VisitPage />} />
+                <Route path="/story" element={<StoryPage />} />
+                <Route path="/rewards" element={<RewardsPage />} />
+                <Route path="/suggest" element={<SuggestPage />} />
+                <Route path="/track/:id" element={<RequireAuth><TrackPage /></RequireAuth>} />
+                <Route path="/late-night-cafe-baner" element={<SeoPage />} />
+                <Route path="/work-friendly-cafe-pancard-club-road" element={<SeoPage />} />
+                <Route path="/cafe-near-balewadi" element={<SeoPage />} />
+                <Route path="/cafe-near-aundh" element={<SeoPage />} />
+                <Route path="/cafe-near-pimple-nilakh" element={<SeoPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/signup" element={<SignupPage />} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -100,18 +122,18 @@ export default function App() {
                 <Route path="*" element={<HomePage />} />
               </Route>
 
-              {/* Admin area — own AdminLayout, NOT wrapped in SiteLayout. The shell admits STAFF
-                  (RequireBoardAccess) so they can reach the order board; every other page is
-                  independently RequireAdmin-gated (STAFF is bounced to /admin/orders). */}
               <Route
                 path="/admin"
                 element={<RequireBoardAccess><AdminLayout /></RequireBoardAccess>}
               >
                 <Route index element={<Navigate to="orders" replace />} />
-                {/* The order board replaces the old /admin/orders grid; STAFF + ADMIN. */}
                 <Route path="orders" element={<OrderBoardPage />} />
-                {/* Flat cross-sprint order archive (ADMIN-only record view). */}
                 <Route path="order-archive" element={<RequireAdmin><AdminOrdersArchivePage /></RequireAdmin>} />
+                <Route path="seating" element={<RequireAdmin><AdminSeatingPage /></RequireAdmin>} />
+                <Route path="menu-flags" element={<RequireAdmin><AdminMenuFlagsPage /></RequireAdmin>} />
+                <Route path="group-requests" element={<RequireAdmin><AdminGroupRequestsPage /></RequireAdmin>} />
+                <Route path="suggestions" element={<RequireAdmin><AdminSuggestionsPage /></RequireAdmin>} />
+                <Route path="site-settings" element={<RequireAdmin><AdminSiteSettingsPage /></RequireAdmin>} />
                 <Route path="media" element={<RequireAdmin><AdminMediaPage /></RequireAdmin>} />
                 <Route path="support" element={<RequireAdmin><AdminSupportPage /></RequireAdmin>} />
                 <Route path="users" element={<RequireAdmin><AdminUsersPage /></RequireAdmin>} />
@@ -123,7 +145,6 @@ export default function App() {
                 <Route path="branches" element={<RequireAdmin><AdminBranchesPage /></RequireAdmin>} />
                 <Route path="reviews" element={<RequireAdmin><AdminReviewsPage /></RequireAdmin>} />
                 <Route path="feedback" element={<RequireAdmin><AdminFeedbackPage /></RequireAdmin>} />
-                {/* Discount & Loyalty section — tabbed sub-pages under one admin nav entry. */}
                 <Route path="loyalty" element={<RequireAdmin><LoyaltyAdminLayout /></RequireAdmin>}>
                   <Route index element={<LoyaltyOverviewPage />} />
                   <Route path="customers" element={<LoyaltyCustomersPage />} />
